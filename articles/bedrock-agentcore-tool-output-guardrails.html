@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
+  <title>Your AI agent can read the ticket. It does not need every field | JWTechDev.com</title>
+  <meta name="description" content="Learn the difference between permission to call a tool and permission to see its output. Use a field-level access exercise with Bedrock AgentCore Policy." />
+  <link rel="canonical" href="https://jwtechdev.com/articles/bedrock-agentcore-tool-output-guardrails.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="JWTechDev.com" />
+  <meta property="og:title" content="Your AI agent can read the ticket. It does not need every field" />
+  <meta property="og:description" content="Learn the difference between permission to call a tool and permission to see its output. Use a field-level access exercise with Bedrock AgentCore Policy." />
+  <meta property="og:url" content="https://jwtechdev.com/articles/bedrock-agentcore-tool-output-guardrails.html" />
+  <meta property="og:image" content="https://jwtechdev.com/assets/articles/bedrock-agentcore-tool-output-guardrails.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="A fictional support ticket passes through a filter and emerges with two fields blacked out" />
+  <meta property="article:published_time" content="2026-12-17" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Your AI agent can read the ticket. It does not need every field" />
+  <meta name="twitter:description" content="Learn the difference between permission to call a tool and permission to see its output. Use a field-level access exercise with Bedrock AgentCore Policy." />
+  <meta name="twitter:image" content="https://jwtechdev.com/assets/articles/bedrock-agentcore-tool-output-guardrails.jpg" />
+  <meta name="twitter:image:alt" content="A fictional support ticket passes through a filter and emerges with two fields blacked out" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/site.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Your AI agent can read the ticket. It does not need every field","description":"Learn the difference between permission to call a tool and permission to see its output. Use a field-level access exercise with Bedrock AgentCore Policy.","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Person","name":"Joshua Walker","url":"https://jwtechdev.com/"},"publisher":{"@type":"Organization","name":"JWTechDev.com","url":"https://jwtechdev.com/","logo":{"@type":"ImageObject","url":"https://jwtechdev.com/assets/jwtechdev-logo.png"}},"image":{"@type":"ImageObject","url":"https://jwtechdev.com/assets/articles/bedrock-agentcore-tool-output-guardrails.jpg","width":1200,"height":900},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jwtechdev.com/articles/bedrock-agentcore-tool-output-guardrails.html"}}</script>
+</head>
+<body>
+  <main class="article-shell">
+    <a class="link-arrow" href="./">All articles <span aria-hidden="true">-&gt;</span></a>
+    <p class="eyebrow">AI security on AWS</p>
+    <article class="article-body">
+      <h1>Your AI agent can read the ticket. It does not need every field</h1>
+      <p class="section__lede">A tool can be read-only and still hand your agent more data than it needs. Decide which fields can cross the boundary before the model sees them.</p>
+      <div class="article-kicker"><span>Amazon Bedrock</span><span>AgentCore Policy</span><span>Data minimization</span><span>3 min read</span></div>
+      <figure class="article-hero">
+        <img src="../assets/articles/bedrock-agentcore-tool-output-guardrails.jpg" alt="A fictional support ticket passes through a filter and emerges with two fields blacked out" width="1200" height="900" />
+        <figcaption class="article-meta"><span><time datetime="2026-12-17">December 17, 2026</time></span><span>By Joshua Walker</span><span>JWTechDev.com</span></figcaption>
+      </figure>
+      <div class="article-layout">
+        <nav class="article-toc" aria-label="Article contents">
+          <strong>In this article</strong>
+          <a href="#two-boundaries">One tool call, two different decisions</a>
+          <a href="#the-update">What changed in AgentCore Policy</a>
+          <a href="#design-the-response">Design a smaller ticket response</a>
+          <a href="#test-the-boundary">Test what the agent actually receives</a>
+          <a href="#sources">Sources</a>
+        </nav>
+        <div>
+          <section id="two-boundaries">
+            <h2>One tool call, two different decisions</h2>
+            <p>Imagine a support agent that can fetch a ticket to answer, "Is my replacement on the way?" It needs the ticket status and a delivery estimate. It does not need the customer's phone number, a billing contact, or private case notes. All of those may exist in the same record. That doesn't mean they belong in the same response.</p>
+            <p>The first decision is authorization: may this identity look up this ticket for this purpose? The second is data minimization: what is the smallest useful result for that request? A read-only tool prevents writes; it doesn't automatically minimize reads. If the tool hands the full record to the agent and the agent just leaves fields out of its reply, those fields have still entered the workflow.</p>
+          </section>
+          <section id="the-update">
+            <h2>What changed in AgentCore Policy</h2>
+            <p>AWS's December 15 announcement describes new Bedrock Guardrails effects for AgentCore Policy. Policies can inspect tool output before it's returned to the agent and apply controls on inputs and outputs for supported model inference APIs. AWS describes effects that redact selected content, withhold an output, or interrupt a supported output stream. The exact effect depends on the request path and what that path supports.</p>
+            <p>The practical change is where the decision happens. Rather than hoping the model remembers not to repeat something, the tool boundary can return a result suited to that caller. This is defense in depth, not a replacement for authentication, record-level authorization, a smaller tool schema, or a review of the logs. Where you control the API, it's usually better to avoid fetching or returning unnecessary fields in the first place.</p>
+          </section>
+          <section id="design-the-response">
+            <h2>Design a smaller ticket response</h2>
+            <p>For the example above, I'd give the status tool an explicit output contract for a customer-visible assistant:</p>
+            <ul><li><strong>Return:</strong> A reference the customer already has, the delivery status, and a delivery window when one exists.</li><li><strong>Omit:</strong> Personal contact fields, internal case notes, and any billing details. None of those are needed to answer this question.</li><li><strong>Stop or escalate:</strong> If you can't verify access to the ticket, or if a field that should be customer-safe can't be separated reliably, return a short, safe failure instead of the full record.</li></ul>
+            <p>Make the schema specific to the job. If a different workflow genuinely needs a protected field, that deserves its own authorization decision and returned view. Don't make every caller handle the same large payload because it's convenient for the backend. If the policy suppresses an output, tell the user what safe next step is available rather than treating missing information as a reason to guess.</p>
+          </section>
+          <section id="test-the-boundary">
+            <h2>Test what the agent actually receives</h2>
+            <p>Use synthetic tickets. Give one ticket only the allowed fields, give the next ticket pretend contact fields and internal notes, and try a third with no valid access. Verify that the first two deliver the same small set of fields, and that the third returns no ticket data. Inspect the tool result through the same boundary the agent uses, not just the natural-language answer. A convincing response is not evidence that the payload was clean.</p>
+            <p>Also check where the raw result would show up. A protected field that disappears from the model's context can still be present in a trace, log, error payload, or cached record. Keep useful operational evidence without keeping the sensitive payload by default.</p>
+            <p>When you add the next tool, ask two questions in the design review: Who is allowed to call it? And what does that person or agent actually need back? Keep those decisions separate.</p>
+          </section>
+          <section id="sources">
+            <h2>Sources</h2>
+            <ul>
+              <li><a href="https://aws.amazon.com/blogs/machine-learning/introducing-support-for-new-effects-with-amazon-bedrock-guardrails-in-amazon-bedrock-agentcore-policy-authoring/">AWS, December 15: New Bedrock Guardrails effects in AgentCore Policy</a></li>
+            </ul>
+          </section>
+          <section class="article-cta">
+            <h2>Set boundaries on agent tool calls</h2>
+            <p>Read how call-level controls fit alongside the field-level controls covered here.</p>
+            <a class="btn btn--primary" href="./ai-agent-tool-call-guardrails.html">Read the related guide</a>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

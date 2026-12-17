@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
+  <title>Your cheapest AI model might be your most expensive agent | JWTechDev.com</title>
+  <meta name="description" content="Use cost per successful task to compare AI models and routing strategies. Count failed runs, tool calls, retries, and human cleanup before declaring a winner." />
+  <link rel="canonical" href="https://jwtechdev.com/articles/ai-agent-cost-per-successful-task.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="JWTechDev.com" />
+  <meta property="og:title" content="Your cheapest AI model might be your most expensive agent" />
+  <meta property="og:description" content="Use cost per successful task to compare AI models and routing strategies. Count failed runs, tool calls, retries, and human cleanup before declaring a winner." />
+  <meta property="og:url" content="https://jwtechdev.com/articles/ai-agent-cost-per-successful-task.html" />
+  <meta property="og:image" content="https://jwtechdev.com/assets/articles/ai-agent-cost-per-successful-task.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="A small price tag beside a long receipt with icons for retries, tool calls, and review" />
+  <meta property="article:published_time" content="2026-12-17" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Your cheapest AI model might be your most expensive agent" />
+  <meta name="twitter:description" content="Use cost per successful task to compare AI models and routing strategies. Count failed runs, tool calls, retries, and human cleanup before declaring a winner." />
+  <meta name="twitter:image" content="https://jwtechdev.com/assets/articles/ai-agent-cost-per-successful-task.jpg" />
+  <meta name="twitter:image:alt" content="A small price tag beside a long receipt with icons for retries, tool calls, and review" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/site.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Your cheapest AI model might be your most expensive agent","description":"Use cost per successful task to compare AI models and routing strategies. Count failed runs, tool calls, retries, and human cleanup before declaring a winner.","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Person","name":"Joshua Walker","url":"https://jwtechdev.com/"},"publisher":{"@type":"Organization","name":"JWTechDev.com","url":"https://jwtechdev.com/","logo":{"@type":"ImageObject","url":"https://jwtechdev.com/assets/jwtechdev-logo.png"}},"image":{"@type":"ImageObject","url":"https://jwtechdev.com/assets/articles/ai-agent-cost-per-successful-task.jpg","width":1200,"height":900},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jwtechdev.com/articles/ai-agent-cost-per-successful-task.html"}}</script>
+</head>
+<body>
+  <main class="article-shell">
+    <a class="link-arrow" href="./">All articles <span aria-hidden="true">-&gt;</span></a>
+    <p class="eyebrow">AWS and AI cost</p>
+    <article class="article-body">
+      <h1>Your cheapest AI model might be your most expensive agent</h1>
+      <p class="section__lede">A cheap model call is a good deal only if it gets the job done. AWS's re:Invent cost updates are a reason to price the whole workflow, not just the tokens.</p>
+      <div class="article-kicker"><span>AI model routing</span><span>Amazon Bedrock</span><span>Agent unit economics</span><span>3 min read</span></div>
+      <figure class="article-hero">
+        <img src="../assets/articles/ai-agent-cost-per-successful-task.jpg" alt="A small price tag beside a long receipt with icons for retries, tool calls, and review" width="1200" height="900" />
+        <figcaption class="article-meta"><span><time datetime="2026-12-17">December 17, 2026</time></span><span>By Joshua Walker</span><span>JWTechDev.com</span></figcaption>
+      </figure>
+      <div class="article-layout">
+        <nav class="article-toc" aria-label="Article contents">
+          <strong>In this article</strong>
+          <a href="#the-signal">What AWS actually announced</a>
+          <a href="#the-math">Price the outcome, not the first call</a>
+          <a href="#a-small-test">Run a test before you change the router</a>
+          <a href="#what-to-measure">What I would put on the weekly report</a>
+          <a href="#sources">Sources</a>
+        </nav>
+        <div>
+          <section id="the-signal">
+            <h2>What AWS actually announced</h2>
+            <p>AWS's December 14 re:Invent recap gives us two different tools to think about. Amazon Bedrock Gateway and smart routing, both in gated preview, address model access, inference spend, and routing. AgentCore Observability's cost visibility, also in preview, gives estimated costs at the session, trace, and span levels, with a breakdown that includes inference, compute, memory, gateway, and tools. Those are different questions: How do I route and constrain a request? What did the agent run cost?</p>
+            <p>Neither answer tells you by itself whether the customer got what they needed. A model can give you a low-priced response that requires three more attempts, two tool calls, and an employee cleaning up the answer. If you're only looking at the first response, it's easy to call the wrong system cheap.</p>
+          </section>
+          <section id="the-math">
+            <h2>Price the outcome, not the first call</h2>
+            <p><strong>Cost per successful task = total cost of all attempts divided by the number of tasks that actually pass.</strong> Count a task once, even if it took several attempts, and include the spend on tasks that never passed. Use the same success criteria and observation window for each route. If nothing passes, report that result separately; the ratio isn't meaningful.</p>
+            <p>Say you run the same 100 fictional support requests through two routes. These are invented costs for illustration, not provider prices or a benchmark:</p>
+            <ul><li><strong>Route A:</strong> $5 total across 100 tasks, with 50 passing. That's $0.10 per successful task.</li><li><strong>Route B:</strong> $8 total across 100 tasks, with 100 passing. That's $0.08 per successful task.</li></ul>
+            <p>Route A spent less in total. Route B did more of the work and spent less per result that met the bar. That doesn't automatically make Route B the winner: you should also compare latency, answer quality, and how serious the failures were. A wrong refund promise is more consequential than a formatting problem. But now you're at least making the decision on the right unit.</p>
+          </section>
+          <section id="a-small-test">
+            <h2>Run a test before you change the router</h2>
+            <ol>
+              <li><strong>Pick one job:</strong> Draft a support reply from a fictional store policy. Define success up front: cite the current rule, don't invent terms, and escalate when a required fact is missing.</li>
+              <li><strong>Build a small comparison set:</strong> Include easy cases, ambiguous cases, and cases where the correct move is to ask a person. Use the same cases for each route.</li>
+              <li><strong>Keep one row per task:</strong> Record model, attempts, tool calls, latency, pass or fail, and reviewer minutes. Track cents and human time separately unless you have a defensible rate for converting time to money.</li>
+              <li><strong>Test the fallback:</strong> Let the lighter model handle routine drafts. Escalate cases with ambiguity or a failed validation. Put a ceiling on retries so the experiment doesn't silently become a loop.</li>
+              <li><strong>Pick where to change, not just what to buy:</strong> If the cheap route fails only on policy exceptions, improve that path or route those exceptions differently. If both routes use stale data, a bigger model is the wrong fix.</li>
+            </ol>
+          </section>
+          <section id="what-to-measure">
+            <h2>What I would put on the weekly report</h2>
+            <p>I'd report four things together: quality pass rate, cost per passed task, time to a usable result, and the share that needed a person. Show the hard failures separately so averages don't hide them. And label what the system measured versus what your spreadsheet estimated. A provider's estimated session cost is useful; it isn't automatically a complete invoice that accounts for external tools and people.</p>
+            <p>You don't need access to an AWS preview to do the first pass. Two routes, a fixed test set, and one honest spreadsheet will tell you more about your workflow than another chart of token prices. Start there. Spend more only where the extra capability pays for itself.</p>
+          </section>
+          <section id="sources">
+            <h2>Sources</h2>
+            <ul>
+              <li><a href="https://aws.amazon.com/blogs/machine-learning/reinvent-2026-recap-control-ai-costs-and-govern-agent-fleets-with-amazon-bedrock-agentcore-and-strands/">AWS, December 14: re:Invent recap on AI cost and agent fleets</a></li>
+              <li><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-gateway-smart-routing-gated-preview/">Amazon Bedrock Gateway and smart routing gated preview</a></li>
+              <li><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/">Amazon Bedrock AgentCore cost visibility announcement</a></li>
+            </ul>
+          </section>
+          <section class="article-cta">
+            <h2>Pick a model by the job</h2>
+            <p>Start with task complexity and risk before deciding which requests should use a different model.</p>
+            <a class="btn btn--primary" href="./openai-latest-model-guide-routing.html">Read the related guide</a>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

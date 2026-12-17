@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
+  <title>Your AI can be wrong while every dashboard is green | JWTechDev.com</title>
+  <meta name="description" content="Monitor AI response quality after deployment. Use a scorecard, sampled answers, and a shadow test to catch failures that uptime and latency cannot show." />
+  <link rel="canonical" href="https://jwtechdev.com/articles/ai-quality-monitoring-after-deploy.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="JWTechDev.com" />
+  <meta property="og:title" content="Your AI can be wrong while every dashboard is green" />
+  <meta property="og:description" content="Monitor AI response quality after deployment. Use a scorecard, sampled answers, and a shadow test to catch failures that uptime and latency cannot show." />
+  <meta property="og:url" content="https://jwtechdev.com/articles/ai-quality-monitoring-after-deploy.html" />
+  <meta property="og:image" content="https://jwtechdev.com/assets/articles/ai-quality-monitoring-after-deploy.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="A green server-health display next to a support response marked incorrect" />
+  <meta property="article:published_time" content="2026-12-17" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Your AI can be wrong while every dashboard is green" />
+  <meta name="twitter:description" content="Monitor AI response quality after deployment. Use a scorecard, sampled answers, and a shadow test to catch failures that uptime and latency cannot show." />
+  <meta name="twitter:image" content="https://jwtechdev.com/assets/articles/ai-quality-monitoring-after-deploy.jpg" />
+  <meta name="twitter:image:alt" content="A green server-health display next to a support response marked incorrect" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/site.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Your AI can be wrong while every dashboard is green","description":"Monitor AI response quality after deployment. Use a scorecard, sampled answers, and a shadow test to catch failures that uptime and latency cannot show.","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Person","name":"Joshua Walker","url":"https://jwtechdev.com/"},"publisher":{"@type":"Organization","name":"JWTechDev.com","url":"https://jwtechdev.com/","logo":{"@type":"ImageObject","url":"https://jwtechdev.com/assets/jwtechdev-logo.png"}},"image":{"@type":"ImageObject","url":"https://jwtechdev.com/assets/articles/ai-quality-monitoring-after-deploy.jpg","width":1200,"height":900},"mainEntityOfPage":{"@type":"WebPage","@id":"https://jwtechdev.com/articles/ai-quality-monitoring-after-deploy.html"}}</script>
+</head>
+<body>
+  <main class="article-shell">
+    <a class="link-arrow" href="./">All articles <span aria-hidden="true">-&gt;</span></a>
+    <p class="eyebrow">AWS observability</p>
+    <article class="article-body">
+      <h1>Your AI can be wrong while every dashboard is green</h1>
+      <p class="section__lede">A support assistant can return HTTP 200 in record time and still invent a restocking fee. Here is how to catch what uptime, latency, and error rates miss.</p>
+      <div class="article-kicker"><span>SageMaker AI</span><span>CloudWatch</span><span>Production quality</span><span>3 min read</span></div>
+      <figure class="article-hero">
+        <img src="../assets/articles/ai-quality-monitoring-after-deploy.jpg" alt="A green server-health display next to a support response marked incorrect" width="1200" height="900" />
+        <figcaption class="article-meta"><span><time datetime="2026-12-17">December 17, 2026</time></span><span>By Joshua Walker</span><span>JWTechDev.com</span></figcaption>
+      </figure>
+      <div class="article-layout">
+        <nav class="article-toc" aria-label="Article contents">
+          <strong>In this article</strong>
+          <a href="#two-questions">Separate uptime from answer quality</a>
+          <a href="#aws-pattern">What the SageMaker example adds</a>
+          <a href="#the-scorecard">Start with three checks</a>
+          <a href="#act-on-results">An alert needs an owner and a next step</a>
+          <a href="#sources">Sources</a>
+        </nav>
+        <div>
+          <section id="two-questions">
+            <h2>Separate uptime from answer quality</h2>
+            <p><strong>Did the service respond?</strong> That's a question for status codes, availability, and latency. <strong>Did the response help the user without making up a rule?</strong> That's a question about the output. You can have green infrastructure metrics and a red customer outcome at the same time.</p>
+            <p>We already covered pre-release agent checks on this site. Before a release, the question is whether the candidate can handle a known test set. After a release, you need to know what it does with the requests people are actually sending. Policies change. Retrieval can surface the wrong document. The mix of questions can shift from simple to complicated. A passing CI run doesn't tell you how the system is handling that new mix.</p>
+          </section>
+          <section id="aws-pattern">
+            <h2>What the SageMaker example adds</h2>
+            <p>In its December 15 walkthrough, AWS shows online generative AI model monitoring through SageMaker AI optimizer. A monitoring configuration samples captured requests and responses, scores them against defined criteria, and writes results and pass rates to CloudWatch. The walkthrough covers SageMaker endpoints and Amazon Bedrock models and demonstrates a shadow variant on a SageMaker endpoint: it sees copied traffic, but customers don't see the shadow answers.</p>
+            <p>The distinction I like is that AWS didn't treat an improving candidate as ready to promote. The example still had weaknesses around date comparisons. Those are precisely the kinds of mistakes an average can bury. A technically sophisticated pipeline is valuable only if it surfaces the problem and someone is willing to act on what it shows.</p>
+          </section>
+          <section id="the-scorecard">
+            <h2>Start with three checks</h2>
+            <p>For a practice run, take a fictional support policy and collect a small set of sample questions and responses. Score each case with simple, explicit checks:</p>
+            <ul><li><strong>Grounded:</strong> Did the answer agree with the current rule without adding a fee or promise?</li><li><strong>Useful:</strong> Did it answer the question when the policy and facts were sufficient?</li><li><strong>Escalated correctly:</strong> When a date or order status was missing, did it ask for what it needed or hand off rather than guess?</li></ul>
+            <p>Record each case as pass, fail, or unevaluable. Mark a case unevaluable if the evidence you kept isn't enough to judge it. Don't silently convert missing evidence into a pass. Where you can check a rule with code, such as a known refund window and explicit input dates, use that check alongside your other evaluations. If you use an LLM judge, review a sample yourself and write down where it disagrees with you.</p>
+          </section>
+          <section id="act-on-results">
+            <h2>An alert needs an owner and a next step</h2>
+            <p>Split the results by question type. Compare refund exceptions separately from general store hours. If a critical group drops below its baseline and you have enough examples to investigate, assign an owner to inspect the failed cases. Verify whether the issue is the document, the retrieval path, the model, or the evaluation itself. Then choose the next move: fix the source, stop a rollout, or fall back to the last known behavior while you investigate.</p>
+            <p>Be deliberate about what you keep. Model traces can contain full prompts and responses. Start with synthetic traffic when practicing. In production, decide what can be logged, who can access it, how long to retain it, and what it costs to sample and score it. The monitoring plan should not create a new place for sensitive data to pile up.</p>
+            <p>The test I'd start with is simple: keep latency constant, feed one expected answer and one plausible but wrong answer, and make sure your quality check tells them apart. A green dashboard is useful. Just make sure it is answering the question you think it is.</p>
+          </section>
+          <section id="sources">
+            <h2>Sources</h2>
+            <ul>
+              <li><a href="https://aws.amazon.com/blogs/machine-learning/monitor-compare-and-improve-models-with-generative-ai-online-model-monitoring-in-sagemaker-ai-optimizer/">AWS, December 15: Generative AI online model monitoring in SageMaker AI optimizer</a></li>
+            </ul>
+          </section>
+          <section class="article-cta">
+            <h2>Set up a pre-release quality gate</h2>
+            <p>Pair post-release quality monitoring with a CI test that stops known regressions from shipping.</p>
+            <a class="btn btn--primary" href="./agent-quality-gates-github-actions.html">Read the related guide</a>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

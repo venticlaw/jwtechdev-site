@@ -2568,6 +2568,11 @@ a.article-mini-card:focus-visible {
   border-bottom: 1px solid var(--border);
 }
 
+.home-article-grid a[href="articles/ai-agent-cost-per-successful-task.html"]::before { background: center / cover url("../assets/articles/ai-agent-cost-per-successful-task.jpg"); }
+.home-article-grid a[href="articles/gemini-agent-what-to-delegate.html"]::before { background: center / cover url("../assets/articles/gemini-agent-what-to-delegate.jpg"); }
+.home-article-grid a[href="articles/ai-quality-monitoring-after-deploy.html"]::before { background: center / cover url("../assets/articles/ai-quality-monitoring-after-deploy.jpg"); }
+.home-article-grid a[href="articles/bedrock-agentcore-tool-output-guardrails.html"]::before { background: center / cover url("../assets/articles/bedrock-agentcore-tool-output-guardrails.jpg"); }
+.home-article-grid a[href="articles/ai-job-task-audit.html"]::before { background: center / cover url("../assets/articles/ai-job-task-audit.jpg"); }
 .home-article-grid a[href="articles/collards-that-actually-click.html"]::before { background: center / cover url("../assets/articles/collards-that-actually-click.jpg"); }
 .home-article-grid a[href="articles/executive-ai-platform-scorecard.html"]::before { background: center / cover url("../assets/articles/executive-ai-platform-scorecard.png"); }
 .home-article-grid a[href="articles/enterprise-technology-leader-architecture-revenue-fluency.html"]::before { background: center / cover url("../assets/articles/enterprise-technology-leader-architecture-revenue-fluency.png"); }
